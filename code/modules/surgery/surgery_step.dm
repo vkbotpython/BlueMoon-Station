@@ -14,6 +14,7 @@
 	var/failure_sound //Sound played if the step fails
 	var/stop_implements = FALSE // Stop chain of use implements (like stops the mesh from being applied during the operation etc.)
 	var/static/list/_max_chance_implements = list() // cache for proc get_max_chance_implements()
+	var/static/list/_max_chance_implements_info = list() // cache for proc get_max_chance_implements_info()
 
 /datum/surgery_step/proc/try_op(mob/user, mob/living/target, target_zone, obj/item/tool, datum/surgery/surgery, try_to_fail = FALSE)
 	target_zone = get_surgery_zone(target, target_zone)
@@ -237,6 +238,68 @@
 		result += "Hand"
 
 	_max_chance_implements[type] = result
+	return result
+
+/datum/surgery_step/proc/get_max_chance_implements_info()
+	if(_max_chance_implements_info[type])
+		return _max_chance_implements_info[type]
+
+	var/static/list/tool_icon_cache = list()
+	var/static/list/tool_behavior_icons = list(
+		TOOL_SCALPEL = /obj/item/scalpel,
+		TOOL_HEMOSTAT = /obj/item/hemostat,
+		TOOL_RETRACTOR = /obj/item/retractor,
+		TOOL_CAUTERY = /obj/item/cautery,
+		TOOL_DRILL = /obj/item/surgicaldrill,
+		TOOL_SAW = /obj/item/circular_saw,
+		TOOL_BLOODFILTER = /obj/item/blood_filter,
+		TOOL_BONESET = /obj/item/bonesetter,
+		TOOL_SCREWDRIVER = /obj/item/screwdriver,
+		TOOL_WIRECUTTER = /obj/item/wirecutters,
+		TOOL_WRENCH = /obj/item/wrench,
+		TOOL_CROWBAR = /obj/item/crowbar,
+		TOOL_KNIFE = /obj/item/kitchen/knife,
+	)
+	var/list/result = list()
+	if(!accept_hand)
+		var/maxval = get_max_chance()
+		for(var/k in implements)
+			if(implements[k] != maxval)
+				continue
+
+			var/tool_name
+			var/tool_icon = null
+			var/icon_source = null
+
+			if(ispath(k))
+				tool_name = capitalize(initial(k:name))
+				icon_source = k
+			else
+				tool_name = capitalize("[k]")
+				icon_source = tool_behavior_icons[k]
+
+			if(icon_source)
+				var/cache_key = "[icon_source]"
+				if(!(cache_key in tool_icon_cache))
+					var/icon_path = initial(icon_source:icon)
+					var/icon_state = initial(icon_source:icon_state)
+					if(icon_path && icon_state)
+						tool_icon_cache[cache_key] = icon2base64(icon(icon_path, icon_state, SOUTH, 1, FALSE))
+					else
+						tool_icon_cache[cache_key] = null
+				tool_icon = tool_icon_cache[cache_key]
+
+			result += list(list(
+				"name" = tool_name,
+				"icon" = tool_icon,
+			))
+	else
+		result += list(list(
+			"name" = "Рука",
+			"icon" = null,
+		))
+
+	_max_chance_implements_info[type] = result
 	return result
 
 /datum/surgery_step/proc/get_max_chance()

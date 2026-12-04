@@ -12,6 +12,9 @@
 	var/list/advanced_surgeries = list()
 	var/datum/techweb/linked_techweb
 	light_color = LIGHT_COLOR_BLUE
+	var/last_preview_ref
+	var/last_preview_time = 0
+	var/last_preview_icon
 
 /obj/machinery/computer/operating/Initialize(mapload)
 	. = ..()
@@ -37,6 +40,8 @@
 	patient = null
 	linked_techweb = null
 	advanced_surgeries = null
+	last_preview_ref = null
+	last_preview_icon = null
 	return ..()
 
 /obj/machinery/computer/operating/attackby(obj/item/O, mob/user, params)
@@ -99,10 +104,13 @@
 		data["surgeries"] = surgeries
 		if(!table.check_patient())
 			data["patient"] = null
+			last_preview_ref = null
+			last_preview_icon = null
 			return data
 
 		data["patient"] = list()
 		patient = table.patient
+		data["patient"]["name"] = patient.name
 		switch(patient.stat)
 			if(CONSCIOUS)
 				data["patient"]["stat"] = "В сознании"
@@ -117,19 +125,27 @@
 				data["patient"]["stat"] = "М[table.patient.gender == FEMALE ? "ертва" : "ёртв"]"
 				data["patient"]["statstate"] = "bad"
 		data["patient"]["health"] = patient.health
-		data["patient"]["blood_type"] = patient.dna.blood_type
+		data["patient"]["blood_type"] = patient.dna?.blood_type || "?"
 		data["patient"]["maxHealth"] = patient.maxHealth
 		data["patient"]["minHealth"] = HEALTH_THRESHOLD_DEAD
 		data["patient"]["bruteLoss"] = patient.getBruteLoss()
 		data["patient"]["fireLoss"] = patient.getFireLoss()
 		data["patient"]["toxLoss"] = patient.getToxLoss()
 		data["patient"]["oxyLoss"] = patient.getOxyLoss()
-		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_NOBREATH) ? "Апноэ (отсутсвие дыхания) \n" : null
-		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_BLUEMOON_FEAR_OF_SURGEONS) ? "Ятрофобия (страх операций) \n" : null
-		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_BLUEMOON_HIGH_PAIN_THRESHOLD) ? "Высокий болевой порог \n" : null
-		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_ONELIFE) ? "Невозможность реанимации при смерти \n" : null
-		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_BLUEMOON_COMPLEX_MAINTENANCE) ? "Сложные технические модули (требуется консультация роботехнического персонала) \n" : null
+		data["patient"]["special_condition"] = ""
+		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_NOBREATH) ? "Апноэ (отсутсвие дыхания) \n" : ""
+		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_BLUEMOON_FEAR_OF_SURGEONS) ? "Ятрофобия (страх операций) \n" : ""
+		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_BLUEMOON_HIGH_PAIN_THRESHOLD) ? "Высокий болевой порог \n" : ""
+		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_ONELIFE) ? "Невозможность реанимации при смерти \n" : ""
+		data["patient"]["special_condition"] += HAS_TRAIT(patient, TRAIT_BLUEMOON_COMPLEX_MAINTENANCE) ? "Сложные технические модули (требуется консультация роботехнического персонала) \n" : ""
 		data["patient"]["is_robotic_organism"] = HAS_TRAIT(patient, TRAIT_ROBOTIC_ORGANISM)
+
+		if(last_preview_ref != REF(patient) || world.time - last_preview_time >= 5 SECONDS)
+			last_preview_ref = REF(patient)
+			last_preview_time = world.time
+			var/icon/preview_icon = getFlatIcon(patient, SOUTH, no_anim = TRUE)
+			last_preview_icon = preview_icon ? icon2base64(preview_icon) : null
+		data["patient"]["preview"] = last_preview_icon
 		data["procedures"] = list()
 		if(patient.surgeries.len)
 			for(var/datum/surgery/procedure in patient.surgeries)
@@ -137,7 +153,7 @@
 				var/chems_needed = surgery_step.get_chem_list()
 				var/alternative_step
 				var/alt_chems_needed = ""
-				var/list/next_step_tools = surgery_step.get_max_chance_implements()
+				var/list/next_step_tools = surgery_step.get_max_chance_implements_info()
 				var/next_step_chance = "[clamp(surgery_step.get_chance(patient, user, user.get_active_held_item(), procedure, TRUE),0,100)] %"
 				var/list/alternative_step_tools = list()
 				var/alternative_step_chance = 0
@@ -146,7 +162,7 @@
 					if(next_step)
 						alternative_step = capitalize(next_step.name)
 						alt_chems_needed = next_step.get_chem_list()
-						alternative_step_tools = next_step.get_max_chance_implements()
+						alternative_step_tools = next_step.get_max_chance_implements_info()
 						alternative_step_chance = "[clamp(next_step.get_chance(patient, user, user.get_active_held_item(), procedure, TRUE),0,100)] %"
 					else
 						alternative_step = "Finish operation"
