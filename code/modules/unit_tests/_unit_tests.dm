@@ -713,6 +713,7 @@
 #include "verb_manager.dm"
 #include "verb_proc_ids.dm"
 #include "viewport_fit_queue.dm"
+#include "voidwalker.dm"
 #include "world_topic_security.dm"
 // #include "wizard.dm"
 
@@ -764,6 +765,7 @@
 #include "manifest_photo_deferred.dm"
 #include "nameless_identity.dm"
 #include "meteor_satellite_registry.dm"
+#include "meteor_impact.dm"
 #include "newscaster_alert_gate.dm"
 #include "nutriment_health_update.dm"
 #include "drunk_mood_event.dm"
