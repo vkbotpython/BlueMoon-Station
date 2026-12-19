@@ -125,6 +125,26 @@
 	key = "tail"
 	message = "начинает двигать своим хвостом."
 
+/datum/emote/sound/human/carbon/tail/run_emote(mob/user, params)
+	. = ..()
+	if(!. || !ishuman(user))
+		return
+	var/mob/living/carbon/human/H = user
+	if(!H.dna || !H.dna.species || !H.dna.species.can_wag_tail(H))
+		return
+	if(!H.dna.species.is_wagging_tail())
+		H.dna.species.start_wagging_tail(H)
+	else
+		H.dna.species.stop_wagging_tail(H)
+
+/datum/emote/sound/human/carbon/tail/select_message_type(mob/user)
+	. = ..()
+	if(!ishuman(user))
+		return
+	var/mob/living/carbon/human/H = user
+	if(H.dna && H.dna.species && H.dna.species.is_wagging_tail())
+		. = null
+
 /datum/emote/sound/human/carbon/tailslap
 	name = "Tail Slap"
 	key = "tailslap"
