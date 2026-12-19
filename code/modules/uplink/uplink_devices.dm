@@ -63,6 +63,14 @@
 /obj/item/uplink/syndicate
 	uplink_flag = UPLINK_SYNDICATE
 
+/obj/item/uplink/ninja
+	name = "spider clan uplink"
+	desc = "Радиопередатчик Клана Паука. Награда за выполненные контракты начисляется сюда в виде телеснаппов."
+	uplink_flag = UPLINK_NINJA
+
+/obj/item/uplink/ninja/Initialize(mapload, owner, tc_amount = 0)
+	. = ..()
+
 /obj/item/uplink/old
 	name = "dusty radio"
 	desc = "A dusty looking radio."

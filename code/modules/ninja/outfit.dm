@@ -33,7 +33,7 @@
 	belt = /obj/item/energy_katana
 	back = /obj/item/storage/backpack/hipbag
 	implants = list(/obj/item/implant/explosive)
-	backpack_contents = list(/obj/item/reagent_containers/glass/bottle/vial/large/combat=1)
+	backpack_contents = list(/obj/item/reagent_containers/glass/bottle/vial/large/combat=1, /obj/item/ninja_scanner=1, /obj/item/uplink/ninja=1)
 
 
 /datum/outfit/ninja/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE, client/preference_source)
@@ -64,7 +64,7 @@
 	belt = /obj/item/energy_naginata
 	back = /obj/item/storage/backpack/hipbag
 	implants = list(/obj/item/implant/explosive)
-	backpack_contents = list(/obj/item/reagent_containers/glass/bottle/vial/large/combat=2)
+	backpack_contents = list(/obj/item/reagent_containers/glass/bottle/vial/large/combat=2, /obj/item/ninja_scanner=1, /obj/item/uplink/ninja=1)
 
 
 /datum/outfit/ninja_ronin/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE, client/preference_source)
@@ -98,7 +98,7 @@
 	//belt =
 	back = /obj/item/storage/backpack/hipbag
 	implants = list(/obj/item/implant/explosive)
-	backpack_contents = list(/obj/item/tank/jetpack/oxygen/harness=1) // У этого подтипа ниндзя нет рывков, а добраться до станции как-то надо, да и по космосу немного полетать сможет.
+	backpack_contents = list(/obj/item/tank/jetpack/oxygen/harness=1, /obj/item/ninja_scanner=1, /obj/item/uplink/ninja=1) // У этого подтипа ниндзя нет рывков, а добраться до станции как-то надо, да и по космосу немного полетать сможет.
 
 /datum/outfit/ninja_wisdom/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE, client/preference_source)
 	H.grant_language(/datum/language/neokanji)

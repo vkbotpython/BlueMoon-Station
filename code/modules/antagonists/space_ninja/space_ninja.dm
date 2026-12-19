@@ -39,7 +39,13 @@
 		ninja.equipOutfit(/datum/outfit/ninja_pre)
 
 /datum/antagonist/ninja/proc/equip_space_ninja(mob/living/carbon/human/ninja = owner.current)
-	return ninja.equipOutfit(ninja_outfit)
+	. = ninja.equipOutfit(ninja_outfit)
+	// Аплинк Клана Паука из аутфита создаётся без владельца — привязываем его к ниндзя для учёта покупок.
+	var/obj/item/uplink/ninja/uplink = locate() in ninja
+	if(uplink)
+		var/datum/component/uplink/U = uplink.GetComponent(/datum/component/uplink)
+		if(U && !U.owner)
+			U.owner = ninja.ckey
 
 /**
   * Proc that adds the proper memories to the antag datum
@@ -49,6 +55,7 @@
 /datum/antagonist/ninja/proc/addMemories()
 	antag_memory += "Я - элитный наёмник Клана Паука. <font color='red'><B>КОСМИЧЕСКИЙ НИНДЗЯ</B></font>!<br>"
 	antag_memory += "Сюрприз - моё оружие. Тени - мой доспех. Без них я ничто. (//чтобы использовать свой костюм, подключите его с помощью кнопки на вашем UI)!<br>"
+	antag_memory += "Клан Паука также платит за контракты: <b>захватить</b> живого врага (обездвижьте, накройте энергосетью и отсканируйте пленника сканером — его увезут в тайную тюрьму) и <b>убить</b> цель (отсканируйте труп сканером). Награда начисляется на аплинк Клана Паука в рюкзаке.<br>"
 
 /datum/objective/cyborg_hijack
 	explanation_text = "Конвертируйте одного станционного робота в киборга-саботёра с помощью ваших перчаток."
@@ -107,6 +114,23 @@
 	//Message of Terror, set to complete upon using your gloves a communication console
 	var/datum/objective/communicationobjective = new /datum/objective/terror_message()
 	objectives += communicationobjective
+
+	//Spider Clan contracts (Paradise-SS220): capture alive and kill-for-scanner contracts.
+	//См. ninja_objectives.dm: сканер подтверждает выполнение и начисляет награду на аплинк.
+	for(var/contract_index in 1 to 2)
+		var/datum/objective/ninja_contract/capture/capture_contract = new
+		capture_contract.owner = owner
+		if(capture_contract.find_target())
+			objectives += capture_contract
+		else
+			qdel(capture_contract)
+
+	var/datum/objective/ninja_contract/kill/kill_contract = new
+	kill_contract.owner = owner
+	if(kill_contract.find_target())
+		objectives += kill_contract
+	else
+		qdel(kill_contract)
 
 	//Survival until end
 	var/datum/objective/survival = new /datum/objective/survive()
