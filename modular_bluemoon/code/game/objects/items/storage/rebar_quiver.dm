@@ -22,7 +22,7 @@
 		Clearly a better design than a cut up oxygen tank..."
 	icon_state = "syndie_quiver_0"
 	item_state = "holyquiver"
-	slot_flags = ITEM_SLOT_NECK
+	slot_flags = ITEM_SLOT_BACK | ITEM_SLOT_BELT | ITEM_SLOT_NECK | ITEM_SLOT_POCKETS
 	w_class = WEIGHT_CLASS_NORMAL
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 
