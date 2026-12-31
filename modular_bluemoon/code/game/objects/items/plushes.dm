@@ -38,6 +38,12 @@
 	item_state = "velvet_moth"
 	squeak_override = list('modular_citadel/sound/voice/mothsqueak.ogg' = 1)
 
+/obj/item/toy/plush/bm/plaid_companion
+	name = "Plaid Companion Plushie"
+	desc = "Мягкий коричневый зверёк с лохматой чёлкой, широкими ушами и пушистым хвостом. На нём фиолетовая клетчатая рубашка, а на ухе и хвосте — бирюзовые колечки. Идеальный компаньон для уютных объятий."
+	icon_state = "plaid_companion"
+	item_state = "plaid_companion"
+
 /obj/item/toy/plush/bm/shark
 	name = "Shark Plushie"
 	desc = "A soft shark plushie for soft men. Mostly known as 'Blahaj', but some call it 'The IKEA shark'."
