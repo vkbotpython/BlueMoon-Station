@@ -317,17 +317,16 @@
 	return ..()
 
 /obj/item/reactor_leak_sample
+	parent_type = /obj/item/reagent_containers/glass/bottle
 	name = "sealed reactor waste sample"
 	desc = "Герметичная бутылка с ярко-зелёными реакторными отходами. Образец радиоактивен! Отнесите его в отдел снабжения для продажи."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle"
 	w_class = WEIGHT_CLASS_SMALL
-
-/obj/item/reactor_leak_sample/Initialize(mapload)
-	. = ..()
-	create_reagents(REACTOR_LEAK_SAMPLE_VOLUME, TRANSPARENT, NO_REAGENTS_VALUE)
-	reagents.add_reagent(/datum/reagent/toxin/mutagen, REACTOR_LEAK_SAMPLE_VOLUME)
-	add_overlay(mutable_appearance('icons/obj/reagentfillings.dmi', "bottle100", color = mix_color_from_reagents(reagents.reagent_list)))
+	volume = REACTOR_LEAK_SAMPLE_VOLUME
+	reagent_flags = TRANSPARENT
+	reagent_value = NO_REAGENTS_VALUE
+	list_reagents = list(/datum/reagent/toxin/mutagen = REACTOR_LEAK_SAMPLE_VOLUME)
 
 /obj/item/reactor_leak_sample/ComponentInitialize()
 	. = ..()
